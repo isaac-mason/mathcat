@@ -393,11 +393,21 @@ describe('mat4', () => {
             const dotProduct = Math.abs(quat.dot(q, result));
             expect(dotProduct).toBeCloseTo(1, 4);
         });
+
+        it('should recover a unit rotation from a matrix with non-uniform scale', () => {
+            const q = quat.normalize(quat.create(), [1, 2, 3, 4]);
+            const m = mat4.fromRotationTranslationScale(mat4.create(), q, [5, 3, 2], [2, 1, 0.5]);
+
+            const result = mat4.getRotation(quat.create(), m);
+
+            expect(quat.length(result)).toBeCloseTo(1, 6);
+            expect(Math.abs(quat.dot(q, result))).toBeCloseTo(1, 6);
+        });
     });
 
     describe('decompose', () => {
         it('should decompose matrix into rotation, translation, and scale', () => {
-            const originalQ = quat.setAxisAngle(quat.create(), [0, 0, 1], Math.PI / 4);
+            const originalQ = quat.normalize(quat.create(), [3, 1, 2, 1]);
             const originalT: Vec3 = [5, 3, 2];
             const originalS: Vec3 = [2, 1.5, 0.8];
 
@@ -408,6 +418,9 @@ describe('mat4', () => {
             const resultS: Vec3 = [0, 0, 0];
 
             mat4.decompose(resultQ, resultT, resultS, m);
+
+            expect(quat.length(resultQ)).toBeCloseTo(1, 6);
+            expect(Math.abs(quat.dot(originalQ, resultQ))).toBeCloseTo(1, 6);
 
             expect(resultT[0]).toBeCloseTo(originalT[0]);
             expect(resultT[1]).toBeCloseTo(originalT[1]);
